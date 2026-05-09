@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM-Wiki 知识库</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" type="image/svg+xml">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <!-- ==================== 左侧边栏：笔记列表 ==================== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <h1>📚 LLM-Wiki</h1>
+            <span>个人知识库</span>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="newNoteBtn">+ 新建笔记</button>
+
+        <div class="sidebar-search">
+            <input type="text" id="searchInput" placeholder="搜索笔记..." autocomplete="off">
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-header">
+                <span>📂 分类</span>
+            </div>
+            <div id="categoryTags" class="category-tags"></div>
+        </div>
+
+        <div class="sidebar-section flex-1">
+            <div class="section-header">
+                <span>📋 笔记</span>
+                <span class="badge" id="noteCount">0</span>
+            </div>
+            <div id="noteList" class="note-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="btn btn-ghost" id="themeBtn" title="切换主题">🌙</button>
+        </div>
+    </aside>
+
+    <!-- ==================== 主内容区 ==================== -->
+    <main class="main" id="main">
+        <!-- 空状态 -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">📚</div>
+            <h2>欢迎使用 LLM-Wiki</h2>
+            <p>输入一个主题，AI 帮你生成结构化笔记</p>
+        </div>
+
+        <!-- 笔记阅读视图 -->
+        <div class="note-view" id="noteView" style="display:none;">
+            <header class="note-header">
+                <div class="note-header-left">
+                    <button class="btn btn-ghost btn-sm" id="backBtn">← 返回</button>
+                    <span class="note-category" id="noteCategory">技术</span>
+                    <span class="note-date" id="noteDate"></span>
+                </div>
+                <div class="note-header-right">
+                    <button class="btn btn-ghost btn-sm" id="editBtn">编辑</button>
+                    <button class="btn btn-ghost btn-sm btn-danger" id="deleteBtn">删除</button>
+                    <button class="btn btn-ghost btn-sm" id="themeBtn2">🌙</button>
+                </div>
+            </header>
+            <article class="note-article markdown-body" id="noteContent"></article>
+        </div>
+
+        <!-- 编辑视图 -->
+        <div class="edit-view" id="editView" style="display:none;">
+            <header class="edit-header">
+                <h2 id="editTitle">新建笔记</h2>
+                <div class="edit-actions">
+                    <button class="btn btn-ghost" id="cancelEditBtn">取消</button>
+                    <button class="btn btn-primary" id="saveBtn">保存</button>
+                </div>
+            </header>
+            <div class="edit-body">
+                <input type="text" id="editTitleInput" placeholder="笔记标题..." autocomplete="off">
+                <textarea id="editContentInput" placeholder="笔记内容（留空则由 AI 生成）..."></textarea>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 悬浮 AI 对话按钮 ==================== -->
+    <div class="chat-fab" id="chatFab" title="向 AI 提问">
+        <span>🤖</span>
+    </div>
+
+    <!-- ==================== 悬浮对话框 ==================== -->
+    <div class="chat-dialog" id="chatDialog" style="display:none;">
+        <div class="chat-dialog-header">
+            <h3>💬 AI 助手</h3>
+            <span class="chat-hint" id="chatHint">选择一篇笔记后可追问</span>
+            <button class="btn btn-ghost btn-sm" id="closeChatBtn">✕</button>
+        </div>
+        <div class="chat-dialog-body" id="chatBody">
+            <div class="chat-empty">选择一篇笔记，向 AI 提问吧</div>
+        </div>
+        <div class="chat-dialog-footer">
+            <input type="text" id="chatInput" placeholder="输入问题..." autocomplete="off">
+            <button class="btn btn-send" id="sendBtn">➤</button>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
