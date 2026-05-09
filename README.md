@@ -1,79 +1,35 @@
 <div align="center">
 
-# 📚 LLM-Wiki
+# LLM-Wiki
 
-**基于文件夹的个人 AI 知识库**
+**一个能自我构建的个人知识库**
 
-*笔记以 Markdown 文件存储，悬浮式 AI 对话框随时追问*
+*基于 Karpathy 的 LLM Wiki 方法论 —— LLM 阅读你的文档，构建结构化 Wiki，并持续保持更新*
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.136-009688?logo=fastapi&logoColor=white)
-![Markdown](https://img.shields.io/badge/Markdown-Notes-083FA1?logo=markdown&logoColor=white)
+![Obsidian](https://img.shields.io/badge/Obsidian-Compatible-7C3AED?logo=obsidian&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 </div>
 
 ---
 
-## 📖 项目简介
+## 项目简介
 
-LLM-Wiki 是一个以**文件夹为单位**管理笔记的个人知识库。每篇笔记是一个独立文件夹，内含 `note.md`（Markdown 正文）和 `resources/`（图片等资源），可以直接用任何 Markdown 编辑器打开编辑。
+LLM-Wiki 是一个**自我构建的个人知识库**。与传统 RAG（每次查询都重新检索）不同，LLM 会从你的资料中**增量构建并维护一个持久化的 Wiki**。知识只编译一次并持续更新，而非每次查询都重新推导。
 
-阅读笔记时，右下角的**悬浮 AI 对话框**让你随时向 AI 追问，获取更深入的解释。
+本项目基于 [Andrej Karpathy 的 LLM Wiki 方法论](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)，实现为一个 Python Web 应用。
 
-## ✨ 功能特性
+## 核心特性
 
-### 📁 文件夹式存储
-- 每篇笔记一个文件夹：`notes/{id}/note.md` + `notes/{id}/resources/`
-- 纯 Markdown 文件，可用 Typora、VS Code 等任意编辑器打开
-- 资源文件夹存放图片等附件，Markdown 中可直接引用
+- **两步思维链摄入**：AI 先分析资料提取关键信息，再生成结构化 Wiki 页面
+- **多阶段查询检索**：关键词搜索 + 标题匹配 + AI 回答，结果自动存为新页面
+- **知识图谱**：扫描 `[[wikilinks]]` 构建关联网络，可视化展示
+- **Lint 健康检查**：检测孤立页面、断链、空页面
+- **Obsidian 兼容**：Wiki 目录可直接作为 Obsidian 仓库打开
 
-### 🤖 AI 能力
-- **AI 生成**：输入标题，自动生成结构化笔记内容
-- **智能追问**：悬浮对话框随时提问，AI 基于笔记上下文回答
-- **自动分类**：AI 根据内容自动判断分类标签
-
-### 💬 悬浮式 AI 对话
-- 右下角悬浮按钮，不影响笔记阅读
-- 点击展开对话框，支持多轮追问
-- 问答记录自动保存到笔记元数据
-
-### 🎨 界面设计
-- 双栏布局：左侧笔记列表 + 右侧阅读区
-- 搜索框实时过滤笔记
-- 分类标签一键筛选
-- 亮色/暗色主题切换
-
-## 🛠️ 技术栈
-
-| 技术 | 用途 |
-|------|------|
-| **Python 3.10+** | 后端语言 |
-| **FastAPI** | Web 框架 |
-| **OpenAI SDK** | 对接大语言模型 |
-| **marked.js** | 前端 Markdown 渲染 |
-| **原生 HTML/CSS/JS** | 前端实现 |
-
-## 📁 项目结构
-
-```
-llm-wiki-new/
-├── main.py                 # FastAPI 后端
-├── requirements.txt
-├── .env.example
-├── notes/                  # 笔记存储目录
-│   ├── 2026-05-09_10-00-00_a1b2c3/
-│   │   ├── note.md         # 笔记正文（Markdown）
-│   │   ├── meta.json       # 元数据（标题、分类、问答历史）
-│   │   └── resources/      # 资源文件（图片等）
-│   └── ...
-└── static/
-    ├── index.html          # 前端页面
-    ├── style.css           # 样式（含悬浮对话框）
-    └── app.js              # 交互逻辑
-```
-
-## 🚀 快速开始
+## 快速开始
 
 ```bash
 git clone git@github_orserv:orserv/llm-wiki-new.git
@@ -86,20 +42,89 @@ python main.py
 
 访问 `http://localhost:8000`。
 
-## 📡 API 接口
+## 项目结构
+
+```
+llm-wiki-new/              ← 项目源码（提交到 Git）
+├── main.py                ← 后端服务（FastAPI + OpenAI SDK）
+├── static/                ← 前端文件
+│   ├── index.html         ← 页面
+│   ├── style.css          ← 样式（支持亮色/暗色主题）
+│   └── app.js             ← 交互逻辑
+├── samples/               ← 示例资料（初始化时自动复制到知识库）
+│   └── karpathy-llm-wiki.md
+├── requirements.txt       ← Python 依赖
+├── .env.example           ← 环境变量模板
+├── .gitignore
+└── README.md
+```
+
+## 知识库结构
+
+运行后会自动生成 `my-wiki/` 目录（用户数据，不提交到 Git）：
+
+```
+my-wiki/
+├── purpose.md             ← Wiki 的目标和研究范围
+├── schema.md              ← 页面类型和命名规则
+├── raw/
+│   └── sources/           ← 上传的原始资料（不可变）
+├── wiki/
+│   ├── index.md           ← 内容目录（自动生成，带摘要）
+│   ├── log.md             ← 操作日志（格式：## [日期] 操作 | 详情）
+│   ├── overview.md        ← 全局概要（AI 自动生成）
+│   ├── entities/          ← 实体：人物、组织、产品
+│   ├── concepts/          ← 概念：理论、方法、技术
+│   ├── sources/           ← 资料摘要
+│   ├── queries/           ← 保存的问答
+│   ├── synthesis/         ← 综合分析
+│   └── comparisons/       ← 对比分析
+└── .obsidian/             ← Obsidian 配置（自动生成）
+```
+
+## API 接口
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| `POST` | `/api/notes` | 创建笔记（支持 AI 生成） |
-| `GET` | `/api/notes` | 获取笔记列表 |
-| `GET` | `/api/notes/{id}` | 获取笔记详情 |
-| `PUT` | `/api/notes/{id}` | 更新笔记 |
-| `DELETE` | `/api/notes/{id}` | 删除笔记 |
-| `POST` | `/api/notes/{id}/ask` | 对笔记追问 |
-| `POST` | `/api/notes/{id}/resources` | 上传资源文件 |
-| `GET` | `/api/notes/{id}/resources/{file}` | 访问资源文件 |
-| `GET` | `/api/categories` | 获取分类统计 |
+| `POST` | `/api/wiki/ingest` | 摄入原始资料，生成 Wiki 页面 |
+| `POST` | `/api/wiki/query` | 查询知识库 |
+| `GET` | `/api/wiki/pages` | 获取所有页面列表 |
+| `GET` | `/api/wiki/pages/{path}` | 获取页面内容 |
+| `POST` | `/api/wiki/pages` | 手动创建页面 |
+| `PUT` | `/api/wiki/pages/{path}` | 更新页面 |
+| `DELETE` | `/api/wiki/pages/{path}` | 删除页面 |
+| `GET` | `/api/wiki/graph` | 知识图谱数据 |
+| `POST` | `/api/wiki/lint` | 健康检查 |
+| `GET` | `/api/purpose` | 获取 Wiki 目标 |
+| `PUT` | `/api/purpose` | 更新 Wiki 目标 |
 
-## 📜 License
+## 使用流程
+
+1. 启动服务，打开浏览器
+2. 点击「摄入资料」，粘贴或上传一篇文章
+3. AI 自动分析内容，生成多个带交叉引用的 Wiki 页面
+4. 在知识树中浏览页面，点击 `[[链接]]` 跳转关联内容
+5. 右下角 AI 按钮提问，基于 Wiki 内容回答
+6. 持续摄入新资料，Wiki 不断扩展和更新
+
+## 技术栈
+
+| 技术 | 用途 |
+|------|------|
+| Python 3.10+ | 后端语言 |
+| FastAPI | Web 框架 |
+| OpenAI SDK | 对接大语言模型（兼容 DeepSeek 等） |
+| marked.js | 前端 Markdown 渲染 |
+| 原生 HTML/CSS/JS | 前端实现 |
+
+## License
 
 MIT
+
+---
+
+<div align="center">
+
+**基于 [Karpathy 的 LLM Wiki 方法论](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)**
+
+</div>

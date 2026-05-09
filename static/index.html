@@ -1,110 +1,385 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LLM-Wiki 知识库</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" type="image/svg+xml">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM-Wiki 知识库</title>
+  <!-- 样式表 -->
+  <link rel="stylesheet" href="/static/style.css" />
+  <!-- Markdown 渲染库 -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-    <!-- ==================== 左侧边栏：笔记列表 ==================== -->
+  <!-- ==================== 顶部导航栏 ==================== -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <!-- 侧边栏切换按钮（移动端） -->
+      <button class="icon-btn sidebar-toggle" id="sidebarToggle" title="切换侧边栏">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <!-- 应用标题 -->
+      <div class="app-title">
+        <span class="app-logo">W</span>
+        <span>LLM-Wiki</span>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <!-- 搜索框 -->
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="搜索页面..." />
+      </div>
+      <!-- 健康检查按钮 -->
+      <button class="icon-btn" id="lintBtn" title="健康检查">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+        </svg>
+      </button>
+      <!-- 初始化按钮 -->
+      <button class="icon-btn" id="initBtn" title="初始化知识库">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+        </svg>
+      </button>
+      <!-- 主题切换按钮 -->
+      <button class="icon-btn" id="themeToggle" title="切换主题">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 主体布局 ==================== -->
+  <div class="layout">
+    <!-- 左侧边栏 -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand">
-            <h1>📚 LLM-Wiki</h1>
-            <span>个人知识库</span>
-        </div>
+      <!-- 快捷操作区 -->
+      <div class="sidebar-section">
+        <div class="section-title">快捷操作</div>
+        <button class="sidebar-action" id="goIngestBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          摄入资料
+        </button>
+        <button class="sidebar-action" id="goGraphBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><line x1="6" y1="7" x2="10" y2="10"/><line x1="14" y1="10" x2="18" y2="7"/><line x1="6" y1="17" x2="10" y2="14"/><line x1="14" y1="14" x2="18" y2="17"/>
+          </svg>
+          知识图谱
+        </button>
+        <button class="sidebar-action" id="goPurposeBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          编辑目标
+        </button>
+      </div>
 
-        <button class="btn btn-primary btn-full" id="newNoteBtn">+ 新建笔记</button>
-
-        <div class="sidebar-search">
-            <input type="text" id="searchInput" placeholder="搜索笔记..." autocomplete="off">
+      <!-- 知识树 -->
+      <div class="sidebar-section">
+        <div class="section-title">知识树</div>
+        <div class="wiki-tree" id="wikiTree">
+          <!-- 由 JS 动态生成 -->
+          <div class="tree-loading">加载中...</div>
         </div>
+      </div>
 
-        <div class="sidebar-section">
-            <div class="section-header">
-                <span>📂 分类</span>
-            </div>
-            <div id="categoryTags" class="category-tags"></div>
+      <!-- 原始资料 -->
+      <div class="sidebar-section">
+        <div class="section-title">原始资料</div>
+        <div id="rawSources" class="raw-sources">
+          <!-- 由 JS 动态生成 -->
         </div>
-
-        <div class="sidebar-section flex-1">
-            <div class="section-header">
-                <span>📋 笔记</span>
-                <span class="badge" id="noteCount">0</span>
-            </div>
-            <div id="noteList" class="note-list"></div>
-        </div>
-
-        <div class="sidebar-footer">
-            <button class="btn btn-ghost" id="themeBtn" title="切换主题">🌙</button>
-        </div>
+      </div>
     </aside>
 
-    <!-- ==================== 主内容区 ==================== -->
-    <main class="main" id="main">
-        <!-- 空状态 -->
-        <div class="empty-state" id="emptyState">
-            <div class="empty-icon">📚</div>
-            <h2>欢迎使用 LLM-Wiki</h2>
-            <p>输入一个主题，AI 帮你生成结构化笔记</p>
-        </div>
-
-        <!-- 笔记阅读视图 -->
-        <div class="note-view" id="noteView" style="display:none;">
-            <header class="note-header">
-                <div class="note-header-left">
-                    <button class="btn btn-ghost btn-sm" id="backBtn">← 返回</button>
-                    <span class="note-category" id="noteCategory">技术</span>
-                    <span class="note-date" id="noteDate"></span>
-                </div>
-                <div class="note-header-right">
-                    <button class="btn btn-ghost btn-sm" id="editBtn">编辑</button>
-                    <button class="btn btn-ghost btn-sm btn-danger" id="deleteBtn">删除</button>
-                    <button class="btn btn-ghost btn-sm" id="themeBtn2">🌙</button>
-                </div>
-            </header>
-            <article class="note-article markdown-body" id="noteContent"></article>
-        </div>
-
-        <!-- 编辑视图 -->
-        <div class="edit-view" id="editView" style="display:none;">
-            <header class="edit-header">
-                <h2 id="editTitle">新建笔记</h2>
-                <div class="edit-actions">
-                    <button class="btn btn-ghost" id="cancelEditBtn">取消</button>
-                    <button class="btn btn-primary" id="saveBtn">保存</button>
-                </div>
-            </header>
-            <div class="edit-body">
-                <input type="text" id="editTitleInput" placeholder="笔记标题..." autocomplete="off">
-                <textarea id="editContentInput" placeholder="笔记内容（留空则由 AI 生成）..."></textarea>
+    <!-- 主内容区 -->
+    <main class="main-content" id="mainContent">
+      <!-- ===== 空状态视图 ===== -->
+      <div class="view" id="emptyView">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h2>开始构建你的知识库</h2>
+          <p>基于 Karpathy 的 LLM Wiki 方法论，让 AI 帮你将原始资料转化为结构化知识</p>
+          <div class="empty-actions">
+            <button class="btn btn-primary" id="emptyIngestBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              摄入第一份资料
+            </button>
+            <button class="btn btn-secondary" id="emptyInitBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+              </svg>
+              初始化知识库
+            </button>
+          </div>
+          <!-- 使用说明卡片 -->
+          <div class="guide-cards">
+            <div class="guide-card">
+              <div class="guide-step">1</div>
+              <h3>摄入资料</h3>
+              <p>粘贴或上传文章、笔记、文档等原始资料</p>
             </div>
+            <div class="guide-card">
+              <div class="guide-step">2</div>
+              <h3>AI 生成</h3>
+              <p>AI 自动提取实体、概念，生成结构化 Wiki 页面</p>
+            </div>
+            <div class="guide-card">
+              <div class="guide-step">3</div>
+              <h3>查询探索</h3>
+              <p>通过问答和知识图谱探索知识之间的关联</p>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- ===== 页面阅读视图 ===== -->
+      <div class="view" id="pageView" style="display:none">
+        <div class="page-header">
+          <div class="page-meta-bar">
+            <span class="page-type-badge" id="pageTypeBadge">概念</span>
+            <span class="page-date" id="pageDate"></span>
+            <div class="page-actions">
+              <button class="icon-btn" id="editPageBtn" title="编辑">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button class="icon-btn" id="deletePageBtn" title="删除">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <h1 class="page-title" id="pageTitle"></h1>
+          <div class="page-tags" id="pageTags"></div>
+        </div>
+        <div class="page-body markdown-body" id="pageBody">
+          <!-- Markdown 渲染结果 -->
+        </div>
+      </div>
+
+      <!-- ===== 摄入视图 ===== -->
+      <div class="view" id="ingestView" style="display:none">
+        <div class="ingest-panel">
+          <div class="ingest-header">
+            <h2>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              摄入原始资料
+            </h2>
+            <p>粘贴文本内容或上传文件，AI 将自动分析并生成结构化的 Wiki 页面</p>
+          </div>
+
+          <!-- 输入方式切换标签 -->
+          <div class="ingest-tabs">
+            <button class="tab active" data-tab="paste">粘贴内容</button>
+            <button class="tab" data-tab="upload">上传文件</button>
+          </div>
+
+          <!-- 粘贴输入区 -->
+          <div class="tab-content active" id="pasteTab">
+            <div class="form-group">
+              <label>资料标题（可选）</label>
+              <input type="text" id="ingestFilename" placeholder="例如：Transformer 论文笔记" />
+            </div>
+            <div class="form-group">
+              <label>内容</label>
+              <textarea id="ingestContent" placeholder="在这里粘贴你要摄入的原始资料...&#10;&#10;支持纯文本、Markdown、代码等任何文本格式" rows="12"></textarea>
+            </div>
+            <div class="form-group">
+              <label>语言</label>
+              <select id="ingestLanguage">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+                <option value="mixed">中英混合</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 文件上传区 -->
+          <div class="tab-content" id="uploadTab">
+            <div class="upload-zone" id="uploadZone">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p>拖拽文件到此处，或 <span class="upload-link">点击选择</span></p>
+              <p class="upload-hint">支持 .txt, .md, .json, .csv, .html 等文本文件</p>
+              <input type="file" id="fileInput" accept=".txt,.md,.json,.csv,.html,.py,.js,.ts" hidden />
+            </div>
+            <div class="uploaded-file" id="uploadedFile" style="display:none">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span id="uploadedFileName"></span>
+              <button class="icon-btn" id="clearFileBtn" title="清除">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 提交按钮 -->
+          <div class="ingest-actions">
+            <button class="btn btn-primary btn-lg" id="ingestSubmitBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              开始摄入
+            </button>
+          </div>
+
+          <!-- 摄入结果区 -->
+          <div class="ingest-result" id="ingestResult" style="display:none">
+            <div class="result-header">
+              <h3>摄入结果</h3>
+            </div>
+            <div class="result-analysis" id="resultAnalysis"></div>
+            <div class="result-pages" id="resultPages"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 知识图谱视图 ===== -->
+      <div class="view" id="graphView" style="display:none">
+        <div class="graph-panel">
+          <div class="graph-header">
+            <h2>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/>
+              </svg>
+              知识图谱
+            </h2>
+            <p>可视化展示知识页面之间的关联关系</p>
+          </div>
+          <div class="graph-stats" id="graphStats"></div>
+          <div class="graph-canvas" id="graphCanvas">
+            <!-- 由 JS Canvas 绘制 -->
+            <div class="graph-loading">加载图谱数据...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Purpose 编辑视图 ===== -->
+      <div class="view" id="purposeView" style="display:none">
+        <div class="purpose-panel">
+          <div class="purpose-header">
+            <h2>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+              </svg>
+              知识库目标 (Purpose)
+            </h2>
+            <p>定义你的知识库为什么存在，它要回答什么关键问题</p>
+          </div>
+          <textarea id="purposeContent" rows="20" placeholder="编辑 purpose.md..."></textarea>
+          <div class="purpose-actions">
+            <button class="btn btn-primary" id="savePurposeBtn">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 健康检查结果视图 ===== -->
+      <div class="view" id="lintView" style="display:none">
+        <div class="lint-panel">
+          <div class="lint-header">
+            <h2>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+              </svg>
+              健康检查
+            </h2>
+          </div>
+          <div class="lint-stats" id="lintStats"></div>
+          <div class="lint-issues" id="lintIssues"></div>
+        </div>
+      </div>
+
+      <!-- ===== 页面编辑模态框 ===== -->
+      <div class="modal-overlay" id="editModal" style="display:none">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 id="editModalTitle">编辑页面</h3>
+            <button class="icon-btn" id="closeEditModal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>标题</label>
+              <input type="text" id="editTitle" />
+            </div>
+            <div class="form-group">
+              <label>内容（Markdown）</label>
+              <textarea id="editContent" rows="16"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelEditBtn">取消</button>
+            <button class="btn btn-primary" id="saveEditBtn">保存</button>
+          </div>
+        </div>
+      </div>
     </main>
+  </div>
 
-    <!-- ==================== 悬浮 AI 对话按钮 ==================== -->
-    <div class="chat-fab" id="chatFab" title="向 AI 提问">
-        <span>🤖</span>
+  <!-- ==================== 浮动 AI 聊天按钮 + 对话框 ==================== -->
+  <div class="chat-fab" id="chatFab" title="AI 助手">
+    <span>AI</span>
+  </div>
+
+  <div class="chat-dialog" id="chatDialog" style="display:none">
+    <div class="chat-resize-handle" id="chatResizeHandle"></div>
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <span class="chat-avatar">AI</span>
+        <div>
+          <strong>Wiki 助手</strong>
+          <small id="chatContext">随时为你解答</small>
+        </div>
+      </div>
+      <button class="icon-btn" id="closeChatBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
     </div>
-
-    <!-- ==================== 悬浮对话框 ==================== -->
-    <div class="chat-dialog" id="chatDialog" style="display:none;">
-        <div class="chat-dialog-header">
-            <h3>💬 AI 助手</h3>
-            <span class="chat-hint" id="chatHint">选择一篇笔记后可追问</span>
-            <button class="btn btn-ghost btn-sm" id="closeChatBtn">✕</button>
-        </div>
-        <div class="chat-dialog-body" id="chatBody">
-            <div class="chat-empty">选择一篇笔记，向 AI 提问吧</div>
-        </div>
-        <div class="chat-dialog-footer">
-            <input type="text" id="chatInput" placeholder="输入问题..." autocomplete="off">
-            <button class="btn btn-send" id="sendBtn">➤</button>
-        </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg ai">
+        <div class="chat-msg-content">你好！我是 Wiki 知识库助手。你可以问我任何关于知识库的问题，或者让我帮你分析当前页面的内容。</div>
+      </div>
     </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="输入你的问题..." />
+      <button class="btn btn-primary" id="chatSendBtn">发送</button>
+    </div>
+  </div>
 
-    <script src="/static/app.js"></script>
+  <!-- ==================== 通知条 ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 应用脚本 -->
+  <script src="/static/app.js"></script>
 </body>
 </html>
